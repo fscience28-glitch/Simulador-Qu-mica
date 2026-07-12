@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Química · 2do BGU · F-Science</title>
+<meta name="description" content="Simulador interactivo con las 160 preguntas del cuestionario de supletorio de Química de 2do BGU. Práctica con resolución paso a paso y modo examen cronometrado.">
+<meta name="author" content="Ing. Fernando Segarra · F-Science">
+<meta name="theme-color" content="#022c66">
+
+<!-- Vista previa al compartir el enlace -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simulador de Química · 2do BGU">
+<meta property="og:description" content="160 preguntas con resolución paso a paso y modo examen de 30 preguntas en 90 minutos.">
+<meta name="twitter:card" content="summary">
+
+<!-- Ícono de pestaña: la 'f' de F-Science sobre navy -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23022c66'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-style='italic' font-size='46' fill='%23ffffff' text-anchor='middle'%3Ef%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,700;1,500&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#022c66;       /* fondo del logo */
+    --navy-deep:#011c45;
+    --ink:#022c66; --paper:#eef2f8; --card:#ffffff;
+    --line:#c9d5e6; --dim:#5d6f8c;
+    --flask:#0ac1e0;      /* pieza cian */
+    --flask-ink:#046a80;
+    --flask-soft:#e0f7fc;
+    --burn:#ff5656;       /* pieza coral */
+    --burn-soft:#ffe6e6;
+    --amber:#ffbe00;      /* pieza ámbar */
+    --amber-soft:#fff3d1;
+    --indigo:#022c66;     /* indicador */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Karla,system-ui,sans-serif;
+    background-image:radial-gradient(circle at 1px 1px, rgba(2,44,102,.10) 1px, transparent 0);
+    background-size:22px 22px;}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+
+  /* Portada */
+  header.hero{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:2px;padding:34px 30px;
+    box-shadow:14px 14px 0 -6px rgba(2,44,102,.18); position:relative; overflow:hidden}
+  header.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:190px;height:190px;
+    background:
+      radial-gradient(circle 34px at 30px 40px, var(--amber) 98%, transparent 100%),
+      radial-gradient(circle 34px at 118px 92px, var(--burn) 98%, transparent 100%),
+      radial-gradient(circle 30px at 48px 140px, var(--flask) 98%, transparent 100%);
+    opacity:.9; pointer-events:none}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--flask);margin:0 0 14px;position:relative}
+  h1{font-family:Bitter,serif;font-weight:700;font-size:clamp(30px,5.4vw,46px);line-height:1.05;margin:0 0 6px;position:relative}
+  h1 em{font-style:italic;color:var(--amber)}
+  .sub{font-size:16px;color:var(--dim);margin:0 0 26px;max-width:52ch}
+  header.hero .sub{color:#c2d2e8;position:relative}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;position:relative}
+  .chip{font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid rgba(255,255,255,.28);
+    padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff}
+  .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;position:relative}
+  .mode{text-align:left;border:1px solid var(--line);background:#fff;padding:16px;border-radius:2px;cursor:pointer;
+    border-top:4px solid var(--flask);
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s}
+  .mode:hover{transform:translateY(-2px);box-shadow:0 6px 0 -2px rgba(10,193,224,.4)}
+  .mode:nth-child(2){border-top-color:var(--amber)}
+  .mode:nth-child(2):hover{box-shadow:0 6px 0 -2px rgba(255,190,0,.4)}
+  .mode b{display:block;font-family:Bitter,serif;font-size:17px;margin-bottom:3px;color:var(--navy)}
+  .mode span{font-size:13px;color:var(--dim)}
+  .mode.exam{border-top-color:var(--burn)!important;background:#fff}
+  .mode.exam:hover{box-shadow:0 6px 0 -2px rgba(255,86,86,.4)!important}
+  .mode.exam b{color:var(--burn)}
+  .note{font-size:13px;color:#9fb6d4;margin:14px 0 0;line-height:1.5;position:relative}
+  .clock{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;color:#fff;
+    border:1px solid var(--navy);background:var(--navy);padding:3px 10px;border-radius:2px}
+  .clock.warn{color:#fff;border-color:var(--burn);background:var(--burn)}
+  .opt.sel{border-color:var(--navy);background:#e7edf7}
+  .opt.sel .key{color:var(--navy)}
+  .navdots{display:flex;flex-wrap:wrap;gap:5px;margin-top:18px}
+  .dot{width:26px;height:26px;font:600 11px 'IBM Plex Mono',monospace;border:1px solid var(--line);
+    background:#fff;color:var(--dim);cursor:pointer;border-radius:2px}
+  .dot.filled{background:var(--navy);border-color:var(--navy);color:#fff}
+  .dot.here{outline:2px solid var(--flask);outline-offset:1px}
+  header.hero fieldset{border-color:rgba(255,255,255,.25);position:relative}
+  header.hero legend{color:#9fb6d4}
+  legend{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 6px}
+  .temas{display:flex;flex-wrap:wrap;gap:8px}
+  .tema{font-size:13px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#dce6f3;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:Karla}
+  .tema:hover{border-color:var(--flask)}
+  .tema[aria-pressed="true"]{background:var(--flask);color:var(--navy);border-color:var(--flask);font-weight:700}
+
+  /* Quiz */
+  .quiz{display:none}
+  .bar{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .barrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim)}
+  .track{height:4px;background:var(--line);margin-top:9px;position:relative;overflow:hidden}
+  .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--flask),var(--navy));transition:width .25s ease}
+  .score b{color:var(--flask-ink)}
+  .score i{font-style:normal;color:var(--burn)}
+
+  .card{border:1px solid var(--line);background:var(--card);border-radius:2px;padding:26px 26px 22px;
+    border-top:4px solid var(--navy); box-shadow:12px 12px 0 -6px rgba(2,44,102,.10)}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--flask-ink);margin-bottom:12px}
+  .q{font-family:Bitter,serif;font-size:19px;line-height:1.5;margin:0 0 22px;white-space:pre-wrap}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);
+    background:#fff;padding:13px 15px;border-radius:2px;cursor:pointer;font:500 15px/1.4 Karla;color:var(--ink);transition:.12s}
+  .opt:hover:not(:disabled){border-color:var(--flask);background:var(--flask-soft)}
+  .opt:disabled{cursor:default}
+  .key{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--dim);flex:0 0 auto}
+  .opt.ok{border-color:var(--flask);background:var(--flask-soft)}
+  .opt.ok .key{color:var(--flask-ink)}
+  .opt.bad{border-color:var(--burn);background:var(--burn-soft)}
+  .opt.bad .key{color:var(--burn)}
+
+  .fb{display:none;margin-top:20px;border-left:3px solid var(--amber);background:var(--amber-soft);padding:14px 16px}
+  .fb.show{display:block}
+  .fb h4{margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a6600}
+  .fb p{margin:0;font-size:15px;line-height:1.55}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+  .btn{font:700 14px Karla;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:11px 20px;border-radius:2px;cursor:pointer}
+  .btn:hover:not(:disabled){background:var(--navy-deep)}
+  .btn.ghost{background:transparent;color:var(--navy)}
+  .btn.ghost:hover:not(:disabled){background:#e7edf7;color:var(--navy)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+
+  /* Resultados */
+  .done{display:none}
+  .bigscore{font-family:Bitter,serif;font-size:64px;line-height:1;margin:6px 0 4px;color:var(--navy)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}
+  .rowt{display:flex;justify-content:space-between;font-size:13px;border:1px solid var(--line);background:#fff;padding:8px 10px}
+  .rowt b{font-family:'IBM Plex Mono',monospace}
+  .review{margin-top:22px;display:grid;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+  .rv{border:1px solid var(--line);background:#fff;padding:12px 14px;font-size:14px;border-left:3px solid var(--burn)}
+  .rv .qq{font-family:Bitter,serif;margin-bottom:6px;white-space:pre-wrap}
+  .rv .aa{color:var(--dim);font-size:13px}
+  .rv .aa b{color:var(--flask-ink)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero" id="hero">
+    <p class="eyebrow">F-Science · Física y Matemáticas &nbsp;|&nbsp; Supletorio JESSS</p>
+    <h1>Simulador de <em>Química</em><br>2do BGU</h1>
+    <p class="sub">160 preguntas del cuestionario, convertidas a opción múltiple. Cada respuesta muestra el procedimiento resuelto: úsalo para practicar antes de escribir el desarrollo completo a mano.</p>
+    <div class="meta">
+      <span class="chip">160 preguntas</span>
+      <span class="chip">Gases · Soluciones · pH · Composición</span>
+      <span class="chip">Retroalimentación paso a paso</span>
+    </div>
+
+    <fieldset>
+      <legend>Filtrar por tema</legend>
+      <div class="temas" id="temas"></div>
+    </fieldset>
+
+    <div class="modes">
+      <button class="mode" data-mode="all"><b>Cuestionario completo</b><span id="cntAll">Las 160 en orden</span></button>
+      <button class="mode" data-mode="rand20"><b>Práctica rápida</b><span>20 preguntas al azar</span></button>
+      <button class="mode exam" data-mode="exam"><b>Modo examen</b><span>30 preguntas · 90 minutos · sin ayuda</span></button>
+    </div>
+    <p class="note">En modo examen no se muestra la resolución hasta terminar. Puedes volver atrás y cambiar respuestas mientras corre el tiempo; al llegar a 00:00 se entrega automáticamente.</p>
+  </header>
+
+  <section class="quiz" id="quiz">
+    <div class="bar">
+      <div class="barrow">
+        <span id="pos">Pregunta 1 de 160</span>
+        <span class="score" id="score">Aciertos <b id="ok">0</b> · Errores <i id="bad">0</i></span>
+        <span class="clock" id="clock" style="display:none">90:00</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="tag" id="tag">Tema</div>
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"><h4 id="fbh">Resolución</h4><p id="fbp"></p></div>
+      <div class="nav">
+        <button class="btn ghost" id="quit">Salir</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn ghost" id="prev" style="display:none">Anterior</button>
+          <button class="btn" id="next" disabled>Siguiente</button>
+        </div>
+      </div>
+      <div class="navdots" id="dots" style="display:none"></div>
+    </div>
+  </section>
+
+  <section class="done" id="done">
+    <div class="card">
+      <div class="tag">Resultado</div>
+      <div class="bigscore" id="pct">0%</div>
+      <p class="sub" id="verdict"></p>
+      <div class="grid" id="bytema"></div>
+      <h4 style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b7772;margin:26px 0 0">Preguntas por repasar</h4>
+      <div class="review" id="review"></div>
+      <div class="nav"><button class="btn ghost" id="again">Volver al inicio</button><button class="btn" id="retry">Repetir los errores</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const BANK = [{"n": 1, "tema": "Fórmula molecular", "q": "Dados los porcentajes, determine la fórmula molecular del compuesto. Considere que el peso molecular es 78 g/mol.\n\nC = 92,30 %   H = 7,70 %", "o": ["CH", "C₅H₁₀", "C₆H₆", "C₃H₃"], "c": 2, "e": "C: 92,30/12 = 7,69 ; H: 7,70/1 = 7,70 → relación 1:1 → fórmula empírica CH (13 g/mol). 78/13 = 6 → C₆H₆."}, {"n": 2, "tema": "Conteo de átomos", "q": "¿Cuántos átomos de hidrógeno existen en 45 moléculas de C5H12O2?", "o": ["225 átomos", "540 átomos", "45 átomos", "2,7×10²⁵ átomos"], "c": 1, "e": "Cada molécula tiene 12 H → 45 × 12 = 540 átomos de H."}, {"n": 3, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en el compuesto H2CO3", "o": ["19,35 %", "12,00 %", "25,80 %", "77,42 %"], "c": 0, "e": "M(H₂CO₃) = 2(1) + 12 + 3(16) = 62 g/mol → %C = 12/62 × 100 = 19,35 %."}, {"n": 4, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono e hidrógeno en el compuesto C6H6", "o": ["C = 85,71 % ; H = 14,29 %", "C = 92,31 % ; H = 7,69 %", "C = 50 % ; H = 50 %", "C = 78,00 % ; H = 22,00 %"], "c": 1, "e": "M = 78 g/mol → %C = 72/78 = 92,31 % ; %H = 6/78 = 7,69 %."}, {"n": 5, "tema": "Conceptos", "q": "La densidad de un cuerpo o una sustancia es la relación entre:", "o": ["Presión y volumen", "Masa y presión", "Presión y temperatura", "Masa y volumen"], "c": 3, "e": "ρ = m/V."}, {"n": 6, "tema": "Conceptos", "q": "Completa:\n\nUna disolución es una mezcla _____ formada por dos sustancias, el _____ que se encuentra en menor cantidad y el _____ que se encuentra siempre en mayor cantidad.", "o": ["Heterogénea, soluto, solvente", "Heterogénea, solvente, soluto", "Homogénea, soluto, solvente", "Homogénea, solvente, soluto"], "c": 2, "e": "Las disoluciones son mezclas homogéneas: soluto (menor cantidad) + solvente (mayor cantidad)."}, {"n": 7, "tema": "Conceptos", "q": "Una disolución que contiene menor cantidad de soluto de la que un disolvente puede contener se llama:", "o": ["Saturada", "Insaturada", "Sobresaturada", "Resaturada"], "c": 1, "e": "Aún admite más soluto → insaturada (diluida)."}, {"n": 8, "tema": "Conceptos", "q": "La concentración de una solución expresada en el número de moles disueltos por litro de disolución se define como:", "o": ["Porcentaje en masa", "Porcentaje masa-volumen", "Molalidad", "Molaridad"], "c": 3, "e": "M = mol soluto / L de disolución."}, {"n": 9, "tema": "Temperatura", "q": "Convertir 50 °C a °F", "o": ["122 °F", "90 °F", "104 °F", "323 °F"], "c": 0, "e": "°F = (50)(9/5) + 32 = 90 + 32 = 122 °F."}, {"n": 10, "tema": "Temperatura", "q": "Convertir 315,25 K a °C", "o": ["588,40 °C", "42,10 °C", "41,25 °C", "−42,10 °C"], "c": 1, "e": "°C = 315,25 − 273,15 = 42,10 °C."}, {"n": 11, "tema": "Concentración", "q": "Calcule la concentración de una solución en % masa / volumen si la concentración en % masa / masa es de 13,67 % y la densidad es de 1,30 g/cm3, tomando como base de cálculo 100 g de solución.", "o": ["10,52 %", "13,67 %", "17,77 %", "1,777 %"], "c": 2, "e": "V = 100 g ÷ 1,30 g/mL = 76,92 mL → %m/V = 13,67/76,92 × 100 = 17,77 %."}, {"n": 12, "tema": "Concentración", "q": "Se disuelven 20,0 g de etanol en 100,0 g de agua, siendo las densidades del etanol y agua 0,789 y 1 g/ml, respectivamente. Calcule la concentración de dicha solución expresada en porcentaje volumen-volumen (% ml/ml).", "o": ["16,67 %", "20,00 %", "25,35 %", "20,22 %"], "c": 3, "e": "V(etanol) = 20/0,789 = 25,35 mL ; V(agua) = 100 mL ; V total = 125,35 mL → 25,35/125,35 = 20,22 %."}, {"n": 13, "tema": "pH", "q": "Complete la oración.\n\nDiversas investigaciones han determinado que el fluido de la abeja posee un pH _____ y su picadura es aliviada con bicarbonato de sodio; mientras que, el fluido de la avispa posee un pH _____ y se alivia con vinagre.", "o": ["ácido – neutro", "neutro – básico", "ácido – básico", "básico – neutro"], "c": 2, "e": "La abeja inyecta veneno ácido (se neutraliza con bicarbonato, base) y la avispa uno básico (se neutraliza con vinagre, ácido)."}, {"n": 14, "tema": "Ley de Boyle", "q": "1,5 litros de un gas se encuentran a una presión de 2,5 atm. A temperatura constante ¿Cuál será la presión del gas en mmHg, si el gas se traspasa a un recipiente de 3 litros?", "o": ["950 mmHg", "1900 mmHg", "475 mmHg", "1,25 mmHg"], "c": 0, "e": "P₂ = (2,5)(1,5)/3 = 1,25 atm × 760 = 950 mmHg."}, {"n": 15, "tema": "Ley de Charles", "q": "El volumen de un tanque de oxígeno es de 2,5 litros a 50 grados centígrados ¿Cuál será el volumen del gas si la temperatura se reduce a la mitad y la presión permanece constante?", "o": ["5,00 L", "1,25 L", "2,50 L", "0,625 L"], "c": 1, "e": "T₁ = 323,15 K → T₂ = 161,58 K → V₂ = 2,5 × 161,58/323,15 = 1,25 L."}, {"n": 16, "tema": "Ley de Gay-Lussac", "q": "La presión de un gas en un tubo cerrado es de 460 mmHg a 318,15 K, ¿Cuál es la presión del gas si la temperatura aumenta a 125 °C y el volumen se mantiene constante?", "o": ["575,68 mmHg", "367,58 mmHg", "180,78 mmHg", "1170 mmHg"], "c": 0, "e": "T₂ = 398,15 K → P₂ = 460 × 398,15/318,15 = 575,68 mmHg."}, {"n": 17, "tema": "Ley combinada", "q": "A una temperatura de 25 °C y una presión de 670 mmHg, cierta cantidad de un gas ocupa un volumen de 80 ml ¿Cuál será el volumen del gas a 540 mmHg y 37 °C?", "o": ["95,45 mL", "103,26 mL", "99,26 mL", "64,50 mL"], "c": 1, "e": "V₂ = 80 × (670/540) × (310,15/298,15) = 103,26 mL."}, {"n": 18, "tema": "Gases ideales", "q": "Una masa de gas ocupa un volumen de 230 litros en un tanque a una presión de 1,5 atmósferas y una temperatura de 35 °C. Determina el número de moles del gas presentes en el tanque.", "o": ["13,64 mol", "120,10 mol", "10,26 mol", "1,36 mol"], "c": 0, "e": "n = PV/RT = (1,5)(230)/[(0,0821)(308,15)] = 13,64 mol."}, {"n": 19, "tema": "Ley combinada", "q": "Un gas a 30 °C y 680 mmHg ocupa un volumen de 50 l. ¿Qué volumen, en litros, ocupará en condiciones normales?", "o": ["55,88 L", "40,31 L", "49,66 L", "62,02 L"], "c": 1, "e": "V₂ = 50 × (680/760) × (273,15/303,15) = 40,31 L."}, {"n": 20, "tema": "Ley combinada", "q": "Un gas ocupa 450 mL a 755 mmHg y 25 °C. Calcula su volumen en mL si la presión se incrementa a 1.5 atm y la temperatura a 50 °C.", "o": ["275,4 mL", "410,0 mL", "323,0 mL", "596,0 mL"], "c": 2, "e": "P₁ = 755/760 = 0,9934 atm → V₂ = 450 × (0,9934/1,5) × (323,15/298,15) = 323,0 mL."}, {"n": 21, "tema": "Ley de Charles", "q": "Una muestra de 1250 mL de gas se encuentra a 1 atm y 20 °C. Si la temperatura sube a 80 °C manteniendo la presión constante, calcula el volumen final en litros.", "o": ["1,51 L", "5,00 L", "1,25 L", "0,83 L"], "c": 0, "e": "V₂ = 1250 × 353,15/293,15 = 1505,9 mL = 1,51 L."}, {"n": 22, "tema": "Ley combinada", "q": "Un globo contiene 3.5 L de gas a 740 mmHg y 22 °C. Determina la presión en atmósferas si el volumen disminuye a 2.0 L y la temperatura aumenta a 50 °C.", "o": ["1,87 atm", "1,42 atm", "2,94 atm", "0,53 atm"], "c": 0, "e": "P₂ = 740 × (3,5/2,0) × (323,15/295,15) = 1417,8 mmHg ÷ 760 = 1,87 atm."}, {"n": 23, "tema": "Gases ideales", "q": "Un cilindro contiene 0.8 mol de gas a 298 K ocupando 600 mL. Calcula la presión en mmHg utilizando R adecuada.", "o": ["32,62 mmHg", "2,48×10⁴ mmHg", "760 mmHg", "1,63×10⁴ mmHg"], "c": 1, "e": "P = nRT/V = (0,8)(0,0821)(298)/0,6 = 32,62 atm × 760 = 24 794 mmHg."}, {"n": 24, "tema": "Ley de Charles", "q": "Un gas ocupa 750 mL a 25 °C y 1.2 atm. Se calienta a 100 °C manteniendo constante la presión. Calcula el volumen final en mL.", "o": ["3000 mL", "938,7 mL", "599,3 mL", "187,5 mL"], "c": 1, "e": "V₂ = 750 × 373,15/298,15 = 938,7 mL."}, {"n": 25, "tema": "Ley combinada", "q": "Un gas ocupa 1.2 L a 0.9 atm y 15 °C. Calcula su volumen en mL cuando la presión es de 1.5 atm y la temperatura de 60 °C.", "o": ["832,4 mL", "720,0 mL", "2880 mL", "622,3 mL"], "c": 0, "e": "V₂ = 1,2 × (0,9/1,5) × (333,15/288,15) = 0,8324 L = 832,4 mL."}, {"n": 26, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 500 mL a 310 K y 800 mmHg. Calcula el volumen a 1 atm y 350 K.", "o": ["466,0 mL", "594,2 mL", "520,8 mL", "421,0 mL"], "c": 1, "e": "V₂ = 500 × (800/760) × (350/310) = 594,2 mL."}, {"n": 27, "tema": "Ley de Boyle", "q": "Un gas ocupa 250 mL a 740 mmHg. Si la presión se incrementa a 980 mmHg a temperatura constante, ¿cuál será el nuevo volumen en mL?", "o": ["330,4 mL", "188,8 mL", "250,0 mL", "94,4 mL"], "c": 1, "e": "V₂ = 250 × 740/980 = 188,8 mL."}, {"n": 28, "tema": "Ley de Charles", "q": "Una muestra de gas ocupa 2.5 L a 20 °C y 760 mmHg. Si se calienta a 100 °C a presión constante, halla el volumen en litros.", "o": ["3,18 L", "12,50 L", "1,96 L", "2,50 L"], "c": 0, "e": "V₂ = 2,5 × 373,15/293,15 = 3,18 L."}, {"n": 29, "tema": "Gases ideales", "q": "Un cilindro contiene 0.4 mol de gas en 500 mL a 300 K. Calcula la presión en atmósferas.", "o": ["9,85 atm", "19,70 atm", "4,93 atm", "0,0197 atm"], "c": 1, "e": "P = nRT/V = (0,4)(0,0821)(300)/0,5 = 19,70 atm."}, {"n": 30, "tema": "Ley de Charles", "q": "Un globo de 1.0 L a 1 atm y 25 °C se sumerge en un baño de agua a 90 °C. Calcula el volumen final si la presión permanece constante.", "o": ["3,60 L", "1,22 L", "0,82 L", "1,00 L"], "c": 1, "e": "V₂ = 1,0 × 363,15/298,15 = 1,22 L."}, {"n": 31, "tema": "Ley de Charles", "q": "Un gas ocupa 600 mL a 300 K y 1 atm. Si se enfría a 200 K a presión constante, calcula el volumen final en mL.", "o": ["900 mL", "400 mL", "300 mL", "450 mL"], "c": 1, "e": "V₂ = 600 × 200/300 = 400 mL."}, {"n": 32, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 800 mL a 100 kPa y 20 °C. Si la presión aumenta a 150 kPa y la temperatura a 60 °C, calcula el volumen final en mL.", "o": ["533,3 mL", "606,1 mL", "1600 mL", "706,0 mL"], "c": 1, "e": "V₂ = 800 × (100/150) × (333,15/293,15) = 606,1 mL."}, {"n": 33, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 2.0 L a 0.8 atm y 27 °C. Si se calienta a 87 °C y la presión aumenta a 1.2 atm, calcula el nuevo volumen en litros.", "o": ["1,60 L", "2,40 L", "1,33 L", "3,00 L"], "c": 0, "e": "V₂ = 2,0 × (0,8/1,2) × (360,15/300,15) = 1,60 L."}, {"n": 34, "tema": "Ley de Boyle", "q": "Un gas ocupa 450 mL a 300 K y 1 atm. Si se comprime a 0.5 L manteniendo la temperatura constante, calcula la presión final en mmHg.", "o": ["844,4 mmHg", "684 mmHg", "760 mmHg", "0,90 mmHg"], "c": 1, "e": "P₂ = 1 × 0,450/0,500 = 0,9 atm × 760 = 684 mmHg."}, {"n": 35, "tema": "Gases ideales", "q": "Una muestra de 0.6 mol de gas se encuentra a 273 K y 750 mmHg. Calcula el volumen en litros usando la ley de gases ideales.", "o": ["13,45 L", "13,63 L", "22,40 L", "11,20 L"], "c": 1, "e": "P = 750/760 = 0,9868 atm → V = nRT/P = (0,6)(0,0821)(273)/0,9868 = 13,63 L."}, {"n": 36, "tema": "Ley combinada", "q": "Un gas ocupa 900 mL a 298 K y 1 atm. Si la temperatura aumenta a 350 K y la presión a 1.5 atm, calcula el volumen final en mL.", "o": ["704,7 mL", "1057 mL", "600,0 mL", "510,0 mL"], "c": 0, "e": "V₂ = 900 × (1/1,5) × (350/298) = 704,7 mL."}, {"n": 37, "tema": "Ley de Charles", "q": "Un globo de 500 mL contiene gas a 25 °C y 1.1 atm. Si la temperatura baja a 0 °C manteniendo la presión constante, calcula el volumen final en mL.", "o": ["458,1 mL", "545,7 mL", "0 mL", "500,0 mL"], "c": 0, "e": "V₂ = 500 × 273,15/298,15 = 458,1 mL."}, {"n": 38, "tema": "Ley de Charles", "q": "Un gas ocupa 700 mL a 270 K y 760 mmHg. Si se calienta a 540 K manteniendo la presión constante, calcula el nuevo volumen en mL.", "o": ["350 mL", "1400 mL", "1050 mL", "700 mL"], "c": 1, "e": "V₂ = 700 × 540/270 = 1400 mL."}, {"n": 39, "tema": "Ley combinada", "q": "Un gas ocupa 1.5 L a 1 atm y 300 K. Si se duplica la presión y la temperatura se incrementa a 600 K, ¿cuál será el volumen final en litros?", "o": ["3,0 L", "0,75 L", "1,5 L", "6,0 L"], "c": 2, "e": "V₂ = 1,5 × (1/2) × (600/300) = 1,5 L (los efectos se compensan)."}, {"n": 40, "tema": "Ley de Charles", "q": "Una muestra de gas ocupa 400 mL a 750 mmHg y 20 °C. Si se calienta a 80 °C a presión constante, halla el volumen final en mL.", "o": ["481,9 mL", "1600 mL", "332,1 mL", "400,0 mL"], "c": 0, "e": "V₂ = 400 × 353,15/293,15 = 481,9 mL."}, {"n": 41, "tema": "Ley de Charles", "q": "Un gas ocupa 1.0 L a 280 K y 1 atm. Si la temperatura se reduce a 140 K manteniendo la presión constante, halla el nuevo volumen en litros.", "o": ["2,0 L", "0,5 L", "1,0 L", "0,25 L"], "c": 1, "e": "V₂ = 1,0 × 140/280 = 0,5 L."}, {"n": 42, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 250 mL a 100 kPa y 30 °C. Si la presión se duplica y la temperatura se reduce a 0 °C, calcula el volumen final en mL.", "o": ["112,6 mL", "125,0 mL", "138,7 mL", "225,3 mL"], "c": 0, "e": "V₂ = 250 × (100/200) × (273,15/303,15) = 112,6 mL."}, {"n": 43, "tema": "Ley combinada", "q": "Un gas ocupa 3.0 L a 27 °C y 750 mmHg. Si se calienta a 327 °C y la presión aumenta a 1000 mmHg, calcula el nuevo volumen en litros.", "o": ["2,25 L", "4,50 L", "6,00 L", "1,50 L"], "c": 1, "e": "V₂ = 3,0 × (750/1000) × (600,15/300,15) = 4,50 L."}, {"n": 44, "tema": "Ley de Charles", "q": "Una muestra de gas ocupa 850 mL a 1 atm y 20 °C. Si se enfría a -20 °C manteniendo la presión constante, calcula el nuevo volumen en mL.", "o": ["734,0 mL", "984,0 mL", "850,0 mL", "−850 mL"], "c": 0, "e": "V₂ = 850 × 253,15/293,15 = 734,0 mL."}, {"n": 45, "tema": "Ley de Charles", "q": "Un gas ocupa 600 mL a 0.9 atm y 25 °C. Si se calienta a 75 °C manteniendo constante la presión, calcula el nuevo volumen en mL.", "o": ["1800 mL", "700,6 mL", "513,9 mL", "666,7 mL"], "c": 1, "e": "V₂ = 600 × 348,15/298,15 = 700,6 mL."}, {"n": 46, "tema": "Ley de Charles", "q": "Un globo de 2.5 L a 1 atm y 300 K se sumerge en un refrigerante a 150 K. Calcula el volumen final si la presión permanece constante.", "o": ["5,0 L", "1,25 L", "2,5 L", "0,625 L"], "c": 1, "e": "V₂ = 2,5 × 150/300 = 1,25 L."}, {"n": 47, "tema": "Ley combinada", "q": "Un gas ocupa 700 mL a 298 K y 1 atm. Si se aumenta la presión a 2 atm y la temperatura a 400 K, halla el volumen final en mL.", "o": ["469,8 mL", "939,6 mL", "350,0 mL", "260,8 mL"], "c": 0, "e": "V₂ = 700 × (1/2) × (400/298) = 469,8 mL."}, {"n": 48, "tema": "Gases ideales", "q": "Una muestra de 0.7 mol de gas se encuentra a 300 K en 900 mL. Calcula la presión del gas en atmósferas.", "o": ["17,24 atm", "19,16 atm", "1,92 atm", "9,58 atm"], "c": 1, "e": "P = nRT/V = (0,7)(0,0821)(300)/0,9 = 19,16 atm."}, {"n": 49, "tema": "Ley de Boyle", "q": "Un gas ocupa 800 mL a 750 mmHg. Si la presión se incrementa a 1.5 atm manteniendo constante la temperatura, halla el volumen final en mL.", "o": ["526,3 mL", "400,0 mL", "1216 mL", "640,0 mL"], "c": 0, "e": "P₁ = 750/760 = 0,9868 atm → V₂ = 800 × 0,9868/1,5 = 526,3 mL."}, {"n": 50, "tema": "Ley combinada", "q": "Un gas ocupa 1.8 L a 310 K y 1 atm. Si se calienta a 620 K y la presión a 2 atm, calcula el volumen final en litros.", "o": ["3,6 L", "0,9 L", "1,8 L", "7,2 L"], "c": 2, "e": "V₂ = 1,8 × (1/2) × (620/310) = 1,8 L."}, {"n": 51, "tema": "Ley de Charles", "q": "Una muestra de gas ocupa 500 mL a 25 °C y 800 mmHg. Si la temperatura baja a 0 °C manteniendo la presión constante, calcula el nuevo volumen en mL.", "o": ["458,1 mL", "545,7 mL", "0 mL", "480,0 mL"], "c": 0, "e": "V₂ = 500 × 273,15/298,15 = 458,1 mL."}, {"n": 52, "tema": "Ley combinada", "q": "Un gas ocupa 2.0 L a 1 atm y 298 K. Si la presión se reduce a 0.5 atm y la temperatura a 250 K, calcula el volumen final en litros.", "o": ["4,77 L", "3,36 L", "1,68 L", "2,38 L"], "c": 1, "e": "V₂ = 2,0 × (1/0,5) × (250/298) = 3,36 L."}, {"n": 53, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 1.0 L a 300 K y 750 mmHg. Si se calienta a 400 K y la presión aumenta a 1.5 atm, calcula el volumen final en litros.", "o": ["0,88 L", "1,33 L", "0,67 L", "1,50 L"], "c": 0, "e": "P₁ = 0,9868 atm → V₂ = 1,0 × (0,9868/1,5) × (400/300) = 0,88 L."}, {"n": 54, "tema": "Ley de Charles", "q": "Un gas ocupa 950 mL a 1 atm y 320 K. Si se enfría a 160 K manteniendo constante la presión, halla el nuevo volumen en mL.", "o": ["1900 mL", "475 mL", "950 mL", "237,5 mL"], "c": 1, "e": "V₂ = 950 × 160/320 = 475 mL."}, {"n": 55, "tema": "Ley combinada", "q": "Una muestra de gas ocupa 2.5 L a 0.8 atm y 25 °C. Si se calienta a 100 °C y la presión aumenta a 1.2 atm, calcula el volumen final en litros.", "o": ["2,09 L", "1,67 L", "3,13 L", "1,33 L"], "c": 0, "e": "V₂ = 2,5 × (0,8/1,2) × (373,15/298,15) = 2,09 L."}, {"n": 56, "tema": "Ley de Charles", "q": "Un gas ocupa 700 mL a 25 °C y 740 mmHg. Si se calienta a 100 °C manteniendo constante la presión, calcula el volumen final en mL.", "o": ["2800 mL", "876,1 mL", "559,3 mL", "700,0 mL"], "c": 1, "e": "V₂ = 700 × 373,15/298,15 = 876,1 mL."}, {"n": 57, "tema": "Ley de Charles", "q": "Un globo de 1.2 L a 20 °C y 1 atm se sumerge en agua hirviendo a 100 °C. Calcula el nuevo volumen del gas en litros si la presión se mantiene constante.", "o": ["6,00 L", "1,53 L", "0,94 L", "1,20 L"], "c": 1, "e": "V₂ = 1,2 × 373,15/293,15 = 1,53 L."}, {"n": 58, "tema": "Ley combinada", "q": "Un gas ocupa 650 mL a 280 K y 1 atm. Si se aumenta la presión a 2 atm y la temperatura a 350 K, calcula el volumen final en mL.", "o": ["406,25 mL", "812,5 mL", "325,0 mL", "520,0 mL"], "c": 0, "e": "V₂ = 650 × (1/2) × (350/280) = 406,25 mL."}, {"n": 59, "tema": "Molaridad", "q": "¿Cuántos gramos de ácido nítrico (HNO3) hay en 20 mL de una disolución 0,02 M en agua?", "o": ["0,0252 g", "1,26 g", "0,252 g", "0,0126 g"], "c": 0, "e": "n = 0,02 M × 0,020 L = 4×10⁻⁴ mol × 63 g/mol = 0,0252 g."}, {"n": 60, "tema": "Molaridad", "q": "Tenemos una disolución al 20 % en peso de cloruro de sodio en agua, con una densidad de 1,2 g/cm3. Calcular la molaridad de la disolución.", "o": ["3,42 M", "4,10 M", "2,05 M", "20,0 M"], "c": 1, "e": "1 L = 1200 g → 240 g NaCl → 240/58,5 = 4,10 mol → M = 4,10 M."}, {"n": 61, "tema": "Molaridad", "q": "Tenemos una disolución 5 M de ácido clorhídrico (HCl), con una densidad de 1,15 g/cm3. Calcule la masa de HCl que contendrá un volumen de 150 mL de dicha disolución.", "o": ["27,375 g", "36,50 g", "5,475 g", "172,5 g"], "c": 0, "e": "n = 5 × 0,150 = 0,75 mol × 36,5 g/mol = 27,375 g."}, {"n": 62, "tema": "Molaridad", "q": "Calcular la molaridad de una solución si se disuelven 1.2 moles de HCl en 1.5 L de solución.", "o": ["1,25 M", "0,80 M", "1,80 M", "0,60 M"], "c": 1, "e": "M = 1,2/1,5 = 0,80 M."}, {"n": 63, "tema": "Molaridad", "q": "¿Cuál es la molaridad de una solución que contiene 0.4 moles de KNO₃ disueltos en 500 mL de solución?", "o": ["0,20 M", "0,80 M", "2,00 M", "0,40 M"], "c": 1, "e": "M = 0,4/0,5 = 0,80 M."}, {"n": 64, "tema": "Molaridad", "q": "Calcular la concentración Molar en una solución al 70 % en peso de Ácido Nítrico (HNO3); la densidad de la solución es de 1.42 g/mL", "o": ["11,11 M", "15,78 M", "22,54 M", "7,00 M"], "c": 1, "e": "1 L = 1420 g → 994 g HNO₃ → 994/63 = 15,78 mol → 15,78 M."}, {"n": 65, "tema": "Molaridad", "q": "¿Cuántos gramos de NaOH hay en 250 mL de una disolución 0,1 M?", "o": ["1,0 g", "4,0 g", "10,0 g", "0,25 g"], "c": 0, "e": "n = 0,1 × 0,250 = 0,025 mol × 40 = 1,0 g."}, {"n": 66, "tema": "% masa-masa", "q": "Se disuelven 15 g de NaCl en 150 g de agua. Calcula el % masa-masa de la disolución.", "o": ["10,00 %", "9,09 %", "15,00 %", "11,11 %"], "c": 1, "e": "%m/m = 15/(15+150) × 100 = 9,09 %."}, {"n": 67, "tema": "% volumen", "q": "Una disolución contiene 40 mL de etanol en 160 mL de agua. Calcula el % volumen-volumen.", "o": ["25,00 %", "20,00 %", "40,00 %", "16,00 %"], "c": 1, "e": "%V/V = 40/(40+160) × 100 = 20,00 %."}, {"n": 68, "tema": "Molaridad", "q": "Calcula los moles de KCl en 500 mL de disolución 0,5 M.", "o": ["0,25 mol", "1,00 mol", "0,50 mol", "0,10 mol"], "c": 0, "e": "n = M × V = 0,5 × 0,5 = 0,25 mol."}, {"n": 69, "tema": "Molaridad", "q": "Calcula la molaridad de una disolución que contiene 9,8 g de H₂SO₄ en 500 mL de solución.", "o": ["0,10 M", "0,20 M", "0,05 M", "1,00 M"], "c": 1, "e": "n = 9,8/98 = 0,1 mol → M = 0,1/0,5 = 0,20 M."}, {"n": 70, "tema": "Molalidad", "q": "¿Cuál es la molalidad de una disolución que contiene 15 g de NaOH en 300 g de agua?", "o": ["0,375 m", "1,25 m", "1,19 m", "0,80 m"], "c": 1, "e": "n = 15/40 = 0,375 mol → m = 0,375/0,300 kg = 1,25 m."}, {"n": 71, "tema": "Molaridad", "q": "Se tienen 200 mL de HCl 3 M. Calcula cuántos moles de HCl hay en esa disolución.", "o": ["0,60 mol", "1,50 mol", "0,30 mol", "6,00 mol"], "c": 0, "e": "n = 3 × 0,200 = 0,60 mol."}, {"n": 72, "tema": "% masa-masa", "q": "Una disolución contiene 25 g de glucosa en 500 g de agua. Calcula la concentración en % masa-masa.", "o": ["5,00 %", "4,76 %", "2,50 %", "20,00 %"], "c": 1, "e": "%m/m = 25/525 × 100 = 4,76 %."}, {"n": 73, "tema": "% volumen", "q": "Una disolución contiene 10 mL de alcohol en 90 mL de agua. Calcula la concentración en % volumen-volumen.", "o": ["11,11 %", "10,00 %", "9,00 %", "1,00 %"], "c": 1, "e": "%V/V = 10/100 × 100 = 10,00 %."}, {"n": 74, "tema": "Molaridad", "q": "¿Cuántos gramos de NaCl hay en 50 mL de disolución 0,2 M?", "o": ["0,585 g", "5,85 g", "0,117 g", "1,17 g"], "c": 0, "e": "n = 0,2 × 0,050 = 0,01 mol × 58,5 = 0,585 g."}, {"n": 75, "tema": "Molaridad", "q": "Calcula el volumen de una disolución 0,5 M que contiene 0,1 mol de NaOH.", "o": ["0,05 L", "0,20 L", "0,50 L", "5,00 L"], "c": 1, "e": "V = n/M = 0,1/0,5 = 0,2 L (200 mL)."}, {"n": 76, "tema": "Molaridad", "q": "Calcula la molaridad de una disolución preparada disolviendo 29 g de KNO₃ en agua hasta obtener 500 mL de disolución.", "o": ["0,287 M", "0,574 M", "1,148 M", "0,058 M"], "c": 1, "e": "M(KNO₃) = 101 g/mol → n = 29/101 = 0,287 mol → M = 0,287/0,5 = 0,574 M."}, {"n": 77, "tema": "Molaridad", "q": "Una disolución tiene 0,25 mol de NaOH en 250 mL de disolución. Calcula su molaridad.", "o": ["0,25 M", "2,50 M", "1,00 M", "0,10 M"], "c": 2, "e": "M = 0,25/0,250 = 1,00 M."}, {"n": 78, "tema": "Molaridad", "q": "Calcula los gramos de HCl presentes en 100 mL de disolución 0,5 M.", "o": ["1,825 g", "3,650 g", "0,365 g", "18,25 g"], "c": 0, "e": "n = 0,5 × 0,1 = 0,05 mol × 36,5 = 1,825 g."}, {"n": 79, "tema": "% masa-masa", "q": "Una disolución tiene 30 g de KCl en 300 g de agua. Calcula el % masa-masa.", "o": ["10,00 %", "9,09 %", "3,00 %", "11,11 %"], "c": 1, "e": "%m/m = 30/330 × 100 = 9,09 %."}, {"n": 80, "tema": "Molaridad", "q": "Una disolución se prepara disolviendo 20 g de NaOH en agua hasta completar 400 mL. Calcula su molaridad.", "o": ["0,50 M", "1,25 M", "2,00 M", "0,80 M"], "c": 1, "e": "n = 20/40 = 0,5 mol → M = 0,5/0,4 = 1,25 M."}, {"n": 81, "tema": "% masa-masa", "q": "Calcula el % masa-masa de una disolución preparada con 40 g de NaCl en 200 g de agua.", "o": ["20,00 %", "16,67 %", "25,00 %", "8,00 %"], "c": 1, "e": "%m/m = 40/240 × 100 = 16,67 %."}, {"n": 82, "tema": "Molaridad", "q": "Calcula el volumen de disolución que contiene 0,05 mol de HCl si la concentración es 0,25 M.", "o": ["200 mL", "125 mL", "500 mL", "20 mL"], "c": 0, "e": "V = 0,05/0,25 = 0,2 L = 200 mL."}, {"n": 83, "tema": "% volumen", "q": "Calcula cuántos mL de etanol hay en 500 mL de disolución al 15 % v/v de etanol en agua.", "o": ["33,3 mL", "75 mL", "15 mL", "150 mL"], "c": 1, "e": "V(soluto) = 500 × 0,15 = 75 mL."}, {"n": 84, "tema": "Molaridad", "q": "Una disolución de NaCl al 10 % m/m tiene una densidad de 1,07 g/mL. Calcula la molaridad de la disolución.", "o": ["1,71 M", "1,83 M", "0,18 M", "10,7 M"], "c": 1, "e": "1 L = 1070 g → 107 g NaCl → 107/58,5 = 1,829 mol → 1,83 M."}, {"n": 85, "tema": "Molalidad", "q": "Se disuelven 5 g de NaOH en 50 g de agua. Calcula la molalidad de la disolución.", "o": ["0,125 m", "2,50 m", "2,27 m", "0,10 m"], "c": 1, "e": "n = 5/40 = 0,125 mol → m = 0,125/0,050 kg = 2,50 m."}, {"n": 86, "tema": "% masa-masa", "q": "Una disolución 1 M de H₂SO₄ tiene una densidad de 1,05 g/mL. Calcula su % masa-masa.", "o": ["9,80 %", "9,33 %", "10,50 %", "98,0 %"], "c": 1, "e": "1 L = 1050 g de disolución ; soluto = 98 g → 98/1050 × 100 = 9,33 %."}, {"n": 87, "tema": "ppm", "q": "Una disolución contiene 2 g de KNO₃ en 100 g de agua. Calcula su concentración en ppm.", "o": ["20 000 ppm", "19 608 ppm", "2 000 ppm", "1 960 ppm"], "c": 1, "e": "ppm = 2/(102) × 10⁶ = 19 608 ppm."}, {"n": 88, "tema": "% volumen", "q": "Una disolución al 30 % v/v de alcohol tiene un volumen de 200 mL. Calcula cuántos mL de alcohol contiene.", "o": ["60 mL", "30 mL", "66,7 mL", "140 mL"], "c": 0, "e": "V = 200 × 0,30 = 60 mL."}, {"n": 89, "tema": "Molaridad", "q": "Se preparan 250 mL de disolución 0,2 M de NaOH. Calcula la masa de NaOH que se requiere.", "o": ["2,0 g", "4,0 g", "0,5 g", "8,0 g"], "c": 0, "e": "n = 0,2 × 0,250 = 0,05 mol × 40 = 2,0 g."}, {"n": 90, "tema": "Molalidad", "q": "Calcula la molalidad de una disolución preparada con 10 g de urea en 100 g de agua.", "o": ["0,167 m", "1,67 m", "1,52 m", "0,10 m"], "c": 1, "e": "n = 10/60 = 0,167 mol → m = 0,167/0,100 kg = 1,67 m."}, {"n": 91, "tema": "Molaridad", "q": "Calcula la masa de HCl presente en 500 mL de disolución 0,1 M.", "o": ["1,825 g", "3,650 g", "0,365 g", "0,05 g"], "c": 0, "e": "n = 0,1 × 0,5 = 0,05 mol × 36,5 = 1,825 g."}, {"n": 92, "tema": "Molaridad", "q": "Calcula la molaridad de una disolución que contiene 15 g de NaCl en 750 mL de disolución.", "o": ["0,256 M", "0,342 M", "0,020 M", "0,192 M"], "c": 1, "e": "n = 15/58,5 = 0,256 mol → M = 0,256/0,75 = 0,342 M."}, {"n": 93, "tema": "% masa-masa", "q": "Calcula el % m/m de una disolución preparada con 8 g de NaOH en 72 g de agua.", "o": ["11,11 %", "10,00 %", "8,00 %", "9,00 %"], "c": 1, "e": "%m/m = 8/80 × 100 = 10,00 %."}, {"n": 94, "tema": "Molalidad", "q": "Una disolución tiene 20 g de NaCl en 250 g de agua. Calcula la molalidad de la disolución.", "o": ["0,342 m", "1,37 m", "1,27 m", "0,080 m"], "c": 1, "e": "n = 20/58,5 = 0,342 mol → m = 0,342/0,250 kg = 1,37 m."}, {"n": 95, "tema": "% volumen", "q": "Se mezclan 50 mL de alcohol con 150 mL de agua. Calcula el % v/v de la disolución.", "o": ["33,33 %", "25,00 %", "50,00 %", "30,00 %"], "c": 1, "e": "%V/V = 50/200 × 100 = 25,00 %."}, {"n": 96, "tema": "Molaridad", "q": "Calcula la molaridad de una disolución preparada disolviendo 12 g de NaOH en 300 mL de disolución.", "o": ["0,30 M", "1,00 M", "0,04 M", "3,33 M"], "c": 1, "e": "n = 12/40 = 0,3 mol → M = 0,3/0,3 = 1,00 M."}, {"n": 97, "tema": "Molaridad", "q": "¿Cuántos gramos de KNO₃ se necesitan para preparar 100 mL de disolución 0,5 M?", "o": ["5,05 g", "50,5 g", "10,1 g", "0,505 g"], "c": 0, "e": "n = 0,5 × 0,1 = 0,05 mol × 101 = 5,05 g."}, {"n": 98, "tema": "Molaridad", "q": "Una disolución de NaCl al 5 % m/m tiene una densidad de 1,03 g/mL. Calcula su molaridad.", "o": ["0,88 M", "0,85 M", "1,76 M", "5,15 M"], "c": 0, "e": "1 L = 1030 g → 51,5 g NaCl → 51,5/58,5 = 0,880 mol → 0,88 M."}, {"n": 99, "tema": "Molaridad", "q": "Se tienen 0,4 mol de NaOH disueltos en 800 mL de disolución. Calcula su molaridad.", "o": ["0,32 M", "0,50 M", "2,00 M", "0,05 M"], "c": 1, "e": "M = 0,4/0,8 = 0,50 M."}, {"n": 100, "tema": "% volumen", "q": "Una disolución al 10 % v/v tiene un volumen de 300 mL. Calcula el volumen de soluto puro.", "o": ["30 mL", "10 mL", "270 mL", "33,3 mL"], "c": 0, "e": "V = 300 × 0,10 = 30 mL."}, {"n": 101, "tema": "Molaridad", "q": "Calcula la masa de soluto que contiene una disolución 250 mL de 0,2 M de H₂SO₄.", "o": ["9,8 g", "4,9 g", "2,45 g", "19,6 g"], "c": 1, "e": "n = 0,2 × 0,250 = 0,05 mol × 98 = 4,9 g."}, {"n": 102, "tema": "% masa-masa", "q": "Calcula el % m/m de una disolución que contiene 15 g de glucosa en 135 g de agua.", "o": ["11,11 %", "10,00 %", "15,00 %", "9,00 %"], "c": 1, "e": "%m/m = 15/150 × 100 = 10,00 %."}, {"n": 103, "tema": "Molaridad", "q": "Una disolución contiene 0,2 mol de NaCl en 500 mL de disolución. Calcula su molaridad.", "o": ["0,10 M", "0,40 M", "2,50 M", "0,20 M"], "c": 1, "e": "M = 0,2/0,5 = 0,40 M."}, {"n": 104, "tema": "Molaridad", "q": "Una disolución al 20 % m/m de HCl tiene una densidad de 1,10 g/mL. Calcula la molaridad de la disolución.", "o": ["5,48 M", "6,03 M", "3,01 M", "22,0 M"], "c": 1, "e": "1 L = 1100 g → 220 g HCl → 220/36,5 = 6,027 mol → 6,03 M."}, {"n": 105, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n3.65 g de HCl en 1 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 7,00 ; pOH = 7,00 (neutra)"], "c": 0, "e": "36,5 g/mol → 0,1 mol → 0,1 M → [H⁺] = 0,1 → pH = 1,00 ; pOH = 13,00 → solución ácida."}, {"n": 106, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n7.3 g de HCl en 2 L.", "o": ["pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 2,00 ; pOH = 12,00 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)"], "c": 1, "e": "0,2 mol / 2 L = 0,1 M → [H⁺] = 0,1 → pH = 1,00 ; pOH = 13,00 → solución ácida."}, {"n": 107, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n14.6 g de HCl en 4 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 0,60 ; pOH = 13,40 (ácida)", "pH = 1,40 ; pOH = 12,60 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)"], "c": 0, "e": "0,4 mol / 4 L = 0,1 M → [H⁺] = 0,1 → pH = 1,00 ; pOH = 13,00 → solución ácida."}, {"n": 108, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n21.9 g de HCl en 3 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 13,30 ; pOH = 0,70 (básica)"], "c": 1, "e": "0,6 mol / 3 L = 0,2 M → [H⁺] = 0,2 → pH = 0,70 ; pOH = 13,30 → solución ácida."}, {"n": 109, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n4 g de NaOH en 1 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)", "pH = 12,00 ; pOH = 2,00 (básica)", "pH = 7,00 ; pOH = 7,00 (neutra)"], "c": 1, "e": "40 g/mol → 0,1 mol → 0,1 M → [OH⁻] = 0,1 → pH = 13,00 ; pOH = 1,00 → solución básica."}, {"n": 110, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n8 g de NaOH en 500 mL.", "o": ["pH = 13,60 ; pOH = 0,40 (básica)", "pH = 13,00 ; pOH = 1,00 (básica)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 12,60 ; pOH = 1,40 (básica)"], "c": 0, "e": "0,2 mol / 0,5 L = 0,4 M → [OH⁻] = 0,4 → pH = 13,60 ; pOH = 0,40 → solución básica."}, {"n": 111, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n12 g de NaOH en 2 L.", "o": ["pH = 13,00 ; pOH = 1,00 (básica)", "pH = 12,82 ; pOH = 1,18 (básica)", "pH = 13,18 ; pOH = 0,82 (básica)", "pH = 0,82 ; pOH = 13,18 (ácida)"], "c": 2, "e": "0,3 mol / 2 L = 0,15 M → [OH⁻] = 0,15 → pH = 13,18 ; pOH = 0,82 → solución básica."}, {"n": 112, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n20 g de NaOH en 4 L.", "o": ["pH = 13,10 ; pOH = 0,90 (básica)", "pH = 12,90 ; pOH = 1,10 (básica)", "pH = 0,90 ; pOH = 13,10 (ácida)", "pH = 13,90 ; pOH = 0,10 (básica)"], "c": 0, "e": "0,5 mol / 4 L = 0,125 M → [OH⁻] = 0,125 → pH = 13,10 ; pOH = 0,90 → solución básica."}, {"n": 113, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n9.8 g de H₂SO₄ en 1 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 2,00 ; pOH = 12,00 (ácida)"], "c": 1, "e": "98 g/mol → 0,1 mol → 0,1 M ; diprótico → [H⁺] = 0,2 → pH = 0,70 ; pOH = 13,30 → solución ácida."}, {"n": 114, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n9.8 g de H₂SO₄ en 500 mL.", "o": ["pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 0,20 ; pOH = 13,80 (ácida)", "pH = 1,00 ; pOH = 13,00 (ácida)"], "c": 1, "e": "0,1 mol / 0,5 L = 0,2 M → [H⁺] = 0,4 → pH = 0,40 ; pOH = 13,60 → solución ácida."}, {"n": 115, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n19.6 g de H₂SO₄ en 2 L.", "o": ["pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 1,30 ; pOH = 12,70 (ácida)"], "c": 2, "e": "0,2 mol / 2 L = 0,1 M → [H⁺] = 0,2 → pH = 0,70 ; pOH = 13,30 → solución ácida."}, {"n": 116, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n29.4 g de H₂SO₄ en 1.5 L.", "o": ["pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 0,52 ; pOH = 13,48 (ácida)", "pH = 1,00 ; pOH = 13,00 (ácida)"], "c": 1, "e": "0,3 mol / 1,5 L = 0,2 M → [H⁺] = 0,4 → pH = 0,40 ; pOH = 13,60 → solución ácida."}, {"n": 117, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n14.8 g de Ca(OH)₂ en 1 L.", "o": ["pH = 13,30 ; pOH = 0,70 (básica)", "pH = 13,60 ; pOH = 0,40 (básica)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)"], "c": 1, "e": "74 g/mol → 0,2 mol → 0,2 M ; dos OH⁻ → [OH⁻] = 0,4 → pH = 13,60 ; pOH = 0,40 → solución básica."}, {"n": 118, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n29.6 g de Ca(OH)₂ en 2 L.", "o": ["pH = 13,60 ; pOH = 0,40 (básica)", "pH = 13,30 ; pOH = 0,70 (básica)", "pH = 12,60 ; pOH = 1,40 (básica)", "pH = 0,40 ; pOH = 13,60 (ácida)"], "c": 0, "e": "0,4 mol / 2 L = 0,2 M → [OH⁻] = 0,4 → pH = 13,60 ; pOH = 0,40 → solución básica."}, {"n": 119, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n11.2 g de KOH en 400 mL.", "o": ["pH = 13,30 ; pOH = 0,70 (básica)", "pH = 13,70 ; pOH = 0,30 (básica)", "pH = 0,30 ; pOH = 13,70 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)"], "c": 1, "e": "56 g/mol → 0,2 mol / 0,4 L = 0,5 M → [OH⁻] = 0,5 → pH = 13,70 ; pOH = 0,30 → solución básica."}, {"n": 120, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n16.8 g de KOH en 1.2 L.", "o": ["pH = 13,40 ; pOH = 0,60 (básica)", "pH = 13,60 ; pOH = 0,40 (básica)", "pH = 12,40 ; pOH = 1,60 (básica)", "pH = 0,60 ; pOH = 13,40 (ácida)"], "c": 0, "e": "0,3 mol / 1,2 L = 0,25 M → [OH⁻] = 0,25 → pH = 13,40 ; pOH = 0,60 → solución básica."}, {"n": 121, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n28 g de KOH en 2 L.", "o": ["pH = 13,70 ; pOH = 0,30 (básica)", "pH = 13,40 ; pOH = 0,60 (básica)", "pH = 13,00 ; pOH = 1,00 (básica)", "pH = 0,60 ; pOH = 13,40 (ácida)"], "c": 1, "e": "0,5 mol / 2 L = 0,25 M → [OH⁻] = 0,25 → pH = 13,40 ; pOH = 0,60 → solución básica."}, {"n": 122, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n40 g de NaOH en 5 L.", "o": ["pH = 13,30 ; pOH = 0,70 (básica)", "pH = 13,00 ; pOH = 1,00 (básica)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 12,70 ; pOH = 1,30 (básica)"], "c": 0, "e": "1,0 mol / 5 L = 0,2 M → [OH⁻] = 0,2 → pH = 13,30 ; pOH = 0,70 → solución básica."}, {"n": 123, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n36.5 g de HCl en 10 L.", "o": ["pH = 0,10 ; pOH = 13,90 (ácida)", "pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 2,00 ; pOH = 12,00 (ácida)", "pH = 13,00 ; pOH = 1,00 (básica)"], "c": 1, "e": "1,0 mol / 10 L = 0,1 M → [H⁺] = 0,1 → pH = 1,00 ; pOH = 13,00 → solución ácida."}, {"n": 124, "tema": "pH y pOH", "q": "Cálculo completo de pH y pOH. Para este ejercicio determine: masa molar, moles, molaridad, concentración de H⁺ o OH⁻, pH, pOH y clasificación de la solución.\n\n49 g de H₂SO₄ en 5 L.", "o": ["pH = 1,00 ; pOH = 13,00 (ácida)", "pH = 0,70 ; pOH = 13,30 (ácida)", "pH = 0,40 ; pOH = 13,60 (ácida)", "pH = 1,30 ; pOH = 12,70 (ácida)"], "c": 1, "e": "0,5 mol / 5 L = 0,1 M → [H⁺] = 0,2 → pH = 0,70 ; pOH = 13,30 → solución ácida."}, {"n": 125, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en el compuesto H₂CO₃.", "o": ["19,35 %", "12,00 %", "25,80 %", "30,00 %"], "c": 0, "e": "M = 62 g/mol → 12/62 × 100 = 19,35 %"}, {"n": 126, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono e hidrógeno en el compuesto C₆H₆.", "o": ["C = 85,71 % ; H = 14,29 %", "C = 92,31 % ; H = 7,69 %", "C = 90,00 % ; H = 10,00 %", "C = 7,69 % ; H = 92,31 %"], "c": 1, "e": "M = 78 g/mol → %C = 72/78 = 92,31 % ; %H = 6/78 = 7,69 %"}, {"n": 127, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en CO₂.", "o": ["27,27 %", "50,00 %", "72,73 %", "66,67 %"], "c": 2, "e": "M = 44 g/mol → 32/44 × 100 = 72,73 %"}, {"n": 128, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en H₂O.", "o": ["11,11 %", "88,89 %", "5,56 %", "22,22 %"], "c": 0, "e": "M = 18 g/mol → 2/18 × 100 = 11,11 %"}, {"n": 129, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del nitrógeno en NH₃.", "o": ["17,65 %", "82,35 %", "75,00 %", "46,67 %"], "c": 1, "e": "M = 17 g/mol → 14/17 × 100 = 82,35 %"}, {"n": 130, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del sodio en NaCl.", "o": ["60,68 %", "39,32 %", "50,00 %", "23,00 %"], "c": 1, "e": "M = 58,5 g/mol → 23/58,5 × 100 = 39,32 %"}, {"n": 131, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del calcio en CaCO₃.", "o": ["12,00 %", "48,00 %", "40,00 %", "60,00 %"], "c": 2, "e": "M = 100 g/mol → 40/100 × 100 = 40,00 %"}, {"n": 132, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del azufre en H₂SO₄.", "o": ["65,31 %", "32,65 %", "2,04 %", "48,98 %"], "c": 1, "e": "M = 98 g/mol → 32/98 × 100 = 32,65 %"}, {"n": 133, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en C₂H₅OH (etanol).", "o": ["52,17 %", "13,04 %", "34,78 %", "16,00 %"], "c": 2, "e": "M = 46 g/mol → 16/46 × 100 = 34,78 %"}, {"n": 134, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₆H₁₂O₆ (glucosa).", "o": ["6,67 %", "53,33 %", "40,00 %", "44,44 %"], "c": 2, "e": "M = 180 g/mol → 72/180 × 100 = 40,00 %"}, {"n": 135, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en CH₄.", "o": ["75,00 %", "25,00 %", "20,00 %", "12,50 %"], "c": 1, "e": "M = 16 g/mol → 4/16 × 100 = 25,00 %"}, {"n": 136, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en H₂O₂.", "o": ["88,89 %", "94,12 %", "5,88 %", "50,00 %"], "c": 1, "e": "M = 34 g/mol → 32/34 × 100 = 94,12 %"}, {"n": 137, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del fósforo en H₃PO₄.", "o": ["3,06 %", "65,31 %", "31,63 %", "28,00 %"], "c": 2, "e": "M = 98 g/mol → 31/98 × 100 = 31,63 %"}, {"n": 138, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en C₂H₄.", "o": ["85,71 %", "14,29 %", "7,14 %", "28,57 %"], "c": 1, "e": "M = 28 g/mol → 4/28 × 100 = 14,29 %"}, {"n": 139, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₃H₈ (propano).", "o": ["18,18 %", "81,82 %", "75,00 %", "83,33 %"], "c": 1, "e": "M = 44 g/mol → 36/44 × 100 = 81,82 %"}, {"n": 140, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en CO.", "o": ["42,86 %", "72,73 %", "57,14 %", "50,00 %"], "c": 2, "e": "M = 28 g/mol → 16/28 × 100 = 57,14 %"}, {"n": 141, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en C₂H₆O (etanol).", "o": ["52,17 %", "13,04 %", "34,78 %", "6,52 %"], "c": 1, "e": "M = 46 g/mol → 6/46 × 100 = 13,04 %"}, {"n": 142, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₄H₁₀ (butano).", "o": ["17,24 %", "80,00 %", "82,76 %", "85,71 %"], "c": 2, "e": "M = 58 g/mol → 48/58 × 100 = 82,76 %"}, {"n": 143, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del nitrógeno en NO₂.", "o": ["69,57 %", "30,43 %", "46,67 %", "35,00 %"], "c": 1, "e": "M = 46 g/mol → 14/46 × 100 = 30,43 %"}, {"n": 144, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en SO₂.", "o": ["50,00 %", "33,33 %", "66,67 %", "72,73 %"], "c": 0, "e": "M = 64 g/mol → 32/64 × 100 = 50,00 %"}, {"n": 145, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en C₆H₁₂O₆ (glucosa).", "o": ["40,00 %", "53,33 %", "6,67 %", "12,00 %"], "c": 2, "e": "M = 180 g/mol → 12/180 × 100 = 6,67 %"}, {"n": 146, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₇H₈ (tolueno).", "o": ["8,70 %", "91,30 %", "87,50 %", "92,31 %"], "c": 1, "e": "M = 92 g/mol → 84/92 × 100 = 91,30 %"}, {"n": 147, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en HNO₃.", "o": ["22,22 %", "76,19 %", "1,59 %", "48,00 %"], "c": 1, "e": "M = 63 g/mol → 48/63 × 100 = 76,19 %"}, {"n": 148, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del sodio en Na₂SO₄.", "o": ["16,20 %", "32,39 %", "22,54 %", "45,07 %"], "c": 1, "e": "M = 142 g/mol → 46/142 × 100 = 32,39 %"}, {"n": 149, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en C₃H₆O (acetona).", "o": ["62,07 %", "27,59 %", "10,34 %", "20,69 %"], "c": 2, "e": "M = 58 g/mol → 6/58 × 100 = 10,34 %"}, {"n": 150, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₈H₁₈ (octano).", "o": ["15,79 %", "84,21 %", "82,76 %", "88,89 %"], "c": 1, "e": "M = 114 g/mol → 96/114 × 100 = 84,21 %"}, {"n": 151, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en C₂H₄O₂ (ácido acético).", "o": ["40,00 %", "6,67 %", "53,33 %", "26,67 %"], "c": 2, "e": "M = 60 g/mol → 32/60 × 100 = 53,33 %"}, {"n": 152, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del nitrógeno en NH₄NO₃.", "o": ["17,50 %", "35,00 %", "60,00 %", "5,00 %"], "c": 1, "e": "M = 80 g/mol → 28/80 × 100 = 35,00 %"}, {"n": 153, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en CH₃OH (metanol).", "o": ["37,50 %", "12,50 %", "50,00 %", "25,00 %"], "c": 1, "e": "M = 32 g/mol → 4/32 × 100 = 12,50 %"}, {"n": 154, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₅H₁₂ (pentano).", "o": ["16,67 %", "83,33 %", "81,82 %", "85,71 %"], "c": 1, "e": "M = 72 g/mol → 60/72 × 100 = 83,33 %"}, {"n": 155, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en C₃H₆O₃ (ácido láctico).", "o": ["40,00 %", "6,67 %", "53,33 %", "48,00 %"], "c": 2, "e": "M = 90 g/mol → 48/90 × 100 = 53,33 %"}, {"n": 156, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₄H₈ (buteno).", "o": ["14,29 %", "85,71 %", "82,76 %", "83,33 %"], "c": 1, "e": "M = 56 g/mol → 48/56 × 100 = 85,71 %"}, {"n": 157, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del hidrógeno en C₆H₁₂ (ciclohexano).", "o": ["85,71 %", "14,29 %", "12,00 %", "16,67 %"], "c": 1, "e": "M = 84 g/mol → 12/84 × 100 = 14,29 %"}, {"n": 158, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del nitrógeno en N₂O.", "o": ["36,36 %", "63,64 %", "30,43 %", "46,67 %"], "c": 1, "e": "M = 44 g/mol → 28/44 × 100 = 63,64 %"}, {"n": 159, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del oxígeno en H₂SO₃.", "o": ["39,02 %", "58,54 %", "65,31 %", "2,44 %"], "c": 1, "e": "M = 82 g/mol → 48/82 × 100 = 58,54 %"}, {"n": 160, "tema": "Composición porcentual", "q": "Calcula la composición porcentual del carbono en C₇H₁₄.", "o": ["14,29 %", "85,71 %", "91,30 %", "84,21 %"], "c": 1, "e": "M = 98 g/mol → 84/98 × 100 = 85,71 %"}];
+const TEMAS = [...new Set(BANK.map(q=>q.tema))];
+const EXAM_N = 30, EXAM_MIN = 90;
+let filtro = new Set(), pool=[], i=0, ok=0, bad=0, wrong=[], answered=false;
+let examMode=false, picks=[], tLeft=0, tick=null;
+
+const $ = id=>document.getElementById(id);
+const temasBox = $('temas');
+TEMAS.forEach(t=>{
+  const b=document.createElement('button');
+  b.className='tema'; b.textContent=t; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{ b.getAttribute('aria-pressed')==='true' ? (filtro.delete(t), b.setAttribute('aria-pressed','false'))
+                                                          : (filtro.add(t), b.setAttribute('aria-pressed','true'));
+                  $('cntAll').textContent = pick().length + ' preguntas en orden'; };
+  temasBox.appendChild(b);
+});
+const pick = ()=> filtro.size ? BANK.filter(q=>filtro.has(q.tema)) : BANK.slice();
+$('cntAll').textContent = BANK.length + ' preguntas en orden';
+
+const shuffle = a=>{for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;};
+
+document.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{
+  const base = pick();
+  const mode = m.dataset.mode;
+  examMode = (mode==='exam');
+  if(examMode){
+    if(base.length < EXAM_N){ alert('Selecciona más temas: el modo examen necesita al menos '+EXAM_N+' preguntas.'); return; }
+    pool = shuffle(base.slice()).slice(0, EXAM_N);
+  } else {
+    pool = mode==='all' ? base : shuffle(base.slice()).slice(0, 20);
+  }
+  if(!pool.length) return;
+  start();
+});
+
+function start(){
+  i=0; ok=0; bad=0; wrong=[];
+  picks = new Array(pool.length).fill(null);
+  $('hero').style.display='none'; $('done').style.display='none'; $('quiz').style.display='block';
+  $('score').style.display = examMode ? 'none' : 'inline';
+  $('clock').style.display = examMode ? 'inline-block' : 'none';
+  $('prev').style.display  = examMode ? 'inline-block' : 'none';
+  $('dots').style.display  = examMode ? 'flex' : 'none';
+  if(examMode){ buildDots(); startClock(); } else { stopClock(); }
+  render(); window.scrollTo(0,0);
+}
+
+/* ---- cronómetro del examen ---- */
+function startClock(){
+  stopClock();
+  tLeft = EXAM_MIN*60;
+  paintClock();
+  tick = setInterval(()=>{
+    tLeft--;
+    paintClock();
+    if(tLeft<=0){ stopClock(); finish(true); }
+  }, 1000);
+}
+function stopClock(){ if(tick){ clearInterval(tick); tick=null; } }
+function paintClock(){
+  const m=Math.floor(tLeft/60), s=tLeft%60;
+  $('clock').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  $('clock').classList.toggle('warn', tLeft<=300);
+}
+
+/* ---- navegador de preguntas del examen ---- */
+function buildDots(){
+  const d=$('dots'); d.innerHTML='';
+  pool.forEach((_,k)=>{
+    const b=document.createElement('button');
+    b.className='dot'; b.textContent=k+1;
+    b.onclick=()=>{ i=k; render(); };
+    d.appendChild(b);
+  });
+}
+function paintDots(){
+  [...$('dots').children].forEach((b,k)=>{
+    b.classList.toggle('filled', picks[k]!==null);
+    b.classList.toggle('here', k===i);
+  });
+}
+
+function render(){
+  answered = examMode ? false : (picks[i]!==null);
+  const q = pool[i];
+  $('pos').textContent = examMode
+    ? `Pregunta ${i+1} de ${pool.length} · ${picks.filter(p=>p!==null).length} respondidas`
+    : `Pregunta ${i+1} de ${pool.length}  ·  N.º ${q.n} del cuestionario`;
+  $('fill').style.width = (examMode ? picks.filter(p=>p!==null).length/pool.length : i/pool.length)*100+'%';
+  $('tag').textContent = q.tema;
+  $('q').textContent = q.q;
+  $('fb').classList.remove('show');
+  $('prev').disabled = (i===0);
+  $('next').textContent = (i===pool.length-1) ? (examMode?'Entregar examen':'Ver resultado') : 'Siguiente';
+  $('next').disabled = examMode ? false : true;
+
+  const box = $('opts'); box.innerHTML='';
+  q.o.forEach((txt,k)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    if(examMode && picks[i]===k) b.classList.add('sel');
+    b.innerHTML = `<span class="key">${'ABCD'[k]}</span><span>${txt}</span>`;
+    b.onclick=()=>choose(k,b);
+    box.appendChild(b);
+  });
+  if(examMode) paintDots();
+}
+
+function choose(k, btn){
+  const q = pool[i];
+  if(examMode){
+    picks[i]=k;
+    [...$('opts').children].forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    $('pos').textContent = `Pregunta ${i+1} de ${pool.length} · ${picks.filter(p=>p!==null).length} respondidas`;
+    $('fill').style.width = picks.filter(p=>p!==null).length/pool.length*100+'%';
+    paintDots();
+    return;
+  }
+  if(answered) return; answered=true;
+  picks[i]=k;
+  const btns=[...$('opts').children];
+  btns.forEach(b=>b.disabled=true);
+  btns[q.c].classList.add('ok');
+  if(k===q.c){ ok++; $('fbh').textContent='Correcto · así se resuelve'; }
+  else { bad++; btn.classList.add('bad'); wrong.push(q); $('fbh').textContent='Revisa el procedimiento'; }
+  $('ok').textContent=ok; $('bad').textContent=bad;
+  $('fbp').textContent=q.e;
+  $('fb').classList.add('show');
+  $('next').disabled=false;
+}
+
+$('prev').onclick=()=>{ if(i>0){ i--; render(); } };
+$('next').onclick=()=>{
+  if(i < pool.length-1){ i++; render(); return; }
+  if(examMode){
+    const sin = picks.filter(p=>p===null).length;
+    if(sin && !confirm(`Quedan ${sin} pregunta(s) sin responder. ¿Entregar de todos modos?`)) return;
+  }
+  finish(false);
+};
+$('quit').onclick=()=>{
+  if(examMode && !confirm('Salir del examen descarta tus respuestas. ¿Continuar?')) return;
+  stopClock();
+  $('quiz').style.display='none'; $('hero').style.display='block'; window.scrollTo(0,0);
+};
+
+function finish(timeout){
+  stopClock();
+  if(examMode){
+    ok=0; bad=0; wrong=[];
+    pool.forEach((q,k)=>{ if(picks[k]===q.c) ok++; else { bad++; wrong.push(q); } });
+  }
+  $('quiz').style.display='none'; $('done').style.display='block'; window.scrollTo(0,0);
+  const p = Math.round(ok/pool.length*100);
+  $('pct').textContent = p+'%';
+  const nota = (ok/pool.length*10).toFixed(2);
+  const usados = examMode ? (EXAM_MIN*60 - tLeft) : 0;
+  const tiempo = examMode ? ` Tiempo empleado: ${Math.floor(usados/60)} min ${usados%60} s.` : '';
+  $('verdict').textContent =
+    (timeout ? 'Se agotaron los 90 minutos; el examen se entregó automáticamente. ' : '') +
+    `${ok} de ${pool.length} correctas · equivalente a ${nota}/10.${tiempo} ` +
+    (p>=90?'Dominas el cuestionario. Enfócate en escribir los procesos completos y con orden.'
+     :p>=70?'Buena base. Repasa los temas de abajo antes de la entrega.'
+     :'Conviene rehacer los ejercicios fallidos con el procedimiento escrito paso a paso.');
+
+  const stats={};
+  pool.forEach(q=>{ stats[q.tema]=stats[q.tema]||{t:0,e:0}; stats[q.tema].t++; });
+  wrong.forEach(q=>stats[q.tema].e++);
+  $('bytema').innerHTML = Object.entries(stats).map(([t,s])=>
+    `<div class="rowt"><span>${t}</span><b>${s.t-s.e}/${s.t}</b></div>`).join('');
+
+  const idx = q => pool.indexOf(q);
+  $('review').innerHTML = wrong.length ? wrong.map(q=>{
+    const mine = picks[idx(q)];
+    const tuya = mine===null ? 'Sin responder' : q.o[mine];
+    return `<div class="rv"><div class="qq">${q.n}. ${q.q}</div>
+     <div class="aa">Tu respuesta: ${tuya}<br>Correcta: <b>${q.o[q.c]}</b> — ${q.e}</div></div>`;
+  }).join('') : `<div class="rv" style="border-left-color:var(--flask)">Sin errores. Nada que repasar.</div>`;
+
+  $('retry').disabled = !wrong.length;
+}
+
+$('again').onclick=()=>{ $('done').style.display='none'; $('hero').style.display='block'; window.scrollTo(0,0); };
+$('retry').onclick=()=>{ if(!wrong.length) return; examMode=false; pool=shuffle(wrong.slice()); start(); };
+</script>
+</body>
+</html>
